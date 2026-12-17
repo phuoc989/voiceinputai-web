@@ -13,25 +13,20 @@
     ul.features { text-align: left; margin: 0 0 20px; padding-left: 20px; font-size: 14.5px; line-height: 1.75; color: #334155; }
     ul.features li { margin-bottom: 6px; }
     .new-tag { display: inline-block; background: #fee2e2; color: #dc2626; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; vertical-align: middle; margin-left: 4px; }
-    .promo-bar { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 8px; margin-bottom: 16px; }
     .price-row { margin-bottom: 16px; display: flex; justify-content: center; align-items: baseline; gap: 8px; }
     .old-price { color: #94a3b8; text-decoration: line-through; font-size: 16px; font-weight: 500; }
     .cur-price { color: #16a34a; font-size: 28px; font-weight: 800; }
     .per-txt { color: #64748b; font-size: 14px; font-style: italic; }
-    .email-input { width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #1e293b; margin-bottom: 12px; outline: none; transition: border-color 0.2s; }
+    .email-input { width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #1e293b; margin-bottom: 12px; outline: none; }
     .email-input:focus { border-color: #2563eb; }
-    .btn-buy { width: 100%; background: #1d4ed8; color: #ffffff; border: none; padding: 13px 16px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-buy { width: 100%; background: #1d4ed8; color: #ffffff; border: none; padding: 13px 16px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
     .btn-buy:hover { background: #1e40af; }
     .btn-buy:disabled { background: #94a3b8; cursor: not-allowed; }
-    .qr-panel { display: none; margin-top: 16px; padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
-    .qr-panel img { width: 220px; height: 220px; background: #fff; padding: 8px; border-radius: 10px; border: 1px solid #e2e8f0; }
-    .order-tag { background: #e0e7ff; color: #1e40af; font-weight: 700; padding: 2px 8px; border-radius: 5px; }
     .result-box { display: none; margin-top: 16px; background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 12px; padding: 16px; }
     .key-box { font-size: 21px; font-weight: 800; color: #047857; letter-spacing: 1.5px; margin: 10px 0; user-select: all; }
     .btn-copy { background: #16a34a; color: #fff; border: none; padding: 9px 18px; border-radius: 7px; font-weight: 600; cursor: pointer; }
     .footer-info { margin-top: 22px; padding-top: 16px; border-top: 1px solid #f1f5f9; font-size: 12.5px; color: #64748b; line-height: 1.8; }
     .footer-info a { color: #1d4ed8; text-decoration: none; font-weight: 600; }
-    .footer-info a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -52,26 +47,16 @@
       <span class="cur-price" id="displayPrice">109.000đ</span>
       <span class="per-txt">/ Trọn đời</span>
     </div>
+
     <div id="formSection">
       <input type="email" id="userEmail" class="email-input" placeholder="Nhập Email nhận mã dự phòng (Không bắt buộc)" />
       <button id="btnBuy" class="btn-buy" onclick="startPayment()">🏦 Mua Bản Quyền (Quét mã QR Ngân hàng)</button>
     </div>
 
-    <div id="qrPanel" class="qr-panel">
-      <img id="qrImg" alt="Mã QR Thanh Toán" />
-      <div style="font-size:13.5px; color:#334155; margin-top:10px; line-height:1.6;">
-        Mã đơn hàng: <span class="order-tag" id="orderCodeText">...</span><br/>
-        Mở app Ngân hàng quét mã QR trên — hệ thống tự động cấp mã kích hoạt sau 3 giây!
-      </div>
-      <div style="margin-top:10px;">
-        <a id="checkoutLink" target="_blank" style="font-size:13px; color:#1d4ed8; font-weight:600; text-decoration:none;">🌐 Hoặc mở trang thanh toán payOS</a>
-      </div>
-    </div>
-
     <div id="resultBox" class="result-box">
-      <div style="color:#065f46; font-weight:700; font-size:14.5px;">✓ Thanh toán thành công! Mã kích hoạt của bạn:</div>
-      <div class="key-box" id="licenseKeyText">VIAI-XXXX-XXXX-XXXX</div>
-      <button class="btn-copy" onclick="copyKey()">📋 Sao chép mã kích hoạt</button>
+      <div id="statusTitle" style="color:#065f46; font-weight:700; font-size:14.5px;">⏳ Đang xác nhận thanh toán...</div>
+      <div class="key-box" id="licenseKeyText" style="display:none;">VIAI-XXXX-XXXX-XXXX</div>
+      <button id="btnCopy" class="btn-copy" style="display:none;" onclick="copyKey()">📋 Sao chép mã kích hoạt</button>
     </div>
 
     <div class="footer-info">
@@ -81,16 +66,13 @@
   </div>
 
   <script>
-    const LIFETIME_PRICE = 109000; // <--- CHỈNH GIÁ TRỰC TIẾP TẠI ĐÂY
+    const LIFETIME_PRICE = 109000;
     document.getElementById("displayPrice").textContent = LIFETIME_PRICE.toLocaleString("vi-VN") + "đ";
-
-    let pollTimer = null;
 
     async function startPayment() {
       const btn = document.getElementById("btnBuy");
       btn.disabled = true;
-      btn.textContent = "⏳ Đang tạo mã QR thanh toán...";
-
+      btn.textContent = "⏳ Đang chuyển sang cổng thanh toán payOS...";
       try {
         const res = await fetch("/api/create-payment", {
           method: "POST",
@@ -98,34 +80,15 @@
           body: JSON.stringify({ amount: LIFETIME_PRICE })
         });
         const data = await res.json();
-        if (!data.orderId) {
-          alert("Không thể tạo mã QR: " + (data.error || "Vui lòng thử lại"));
+        if (data.checkoutUrl) {
+          window.location.href = data.checkoutUrl;
+        } else {
+          alert("Lỗi payOS: " + (data.error || "Không tạo được link thanh toán"));
           btn.disabled = false;
           btn.textContent = "🏦 Mua Bản Quyền (Quét mã QR Ngân hàng)";
-          return;
         }
-
-        document.getElementById("formSection").style.display = "none";
-        document.getElementById("qrPanel").style.display = "block";
-        document.getElementById("orderCodeText").textContent = data.orderId;
-        document.getElementById("checkoutLink").href = data.checkoutUrl;
-        const qrHost = "https://api.qrserver.com/v1/create-qr-code/?size=230x230&data=";
-        document.getElementById("qrImg").src = qrHost + encodeURIComponent(data.qrCode);
-
-        pollTimer = setInterval(async () => {
-          try {
-            const stRes = await fetch(`/api/order-status?orderId=${data.orderId}`);
-            const stData = await stRes.json();
-            if (stData.status === "paid" && stData.key) {
-              clearInterval(pollTimer);
-              document.getElementById("qrPanel").style.display = "none";
-              document.getElementById("resultBox").style.display = "block";
-              document.getElementById("licenseKeyText").textContent = stData.key;
-            }
-          } catch (e) {}
-        }, 3000);
       } catch (e) {
-        alert("Lỗi kết nối máy chủ thanh toán!");
+        alert("Lỗi kết nối máy chủ!");
         btn.disabled = false;
         btn.textContent = "🏦 Mua Bản Quyền (Quét mã QR Ngân hàng)";
       }
@@ -135,6 +98,26 @@
       const k = document.getElementById("licenseKeyText").textContent;
       navigator.clipboard.writeText(k);
       alert("Đã sao chép mã kích hoạt: " + k);
+    }
+
+    const orderId = new URLSearchParams(window.location.search).get("orderId");
+    if (orderId) {
+      document.getElementById("formSection").style.display = "none";
+      document.getElementById("resultBox").style.display = "block";
+      const timer = setInterval(async () => {
+        try {
+          const r = await fetch(`/api/order-status?orderId=${orderId}`);
+          const d = await r.json();
+          if (d.status === "paid" && d.key) {
+            clearInterval(timer);
+            document.getElementById("statusTitle").textContent = "✓ Thanh toán thành công! Mã kích hoạt của bạn:";
+            const kb = document.getElementById("licenseKeyText");
+            kb.textContent = d.key;
+            kb.style.display = "block";
+            document.getElementById("btnCopy").style.display = "inline-block";
+          }
+        } catch (e) {}
+      }, 2500);
     }
   </script>
 </body>
