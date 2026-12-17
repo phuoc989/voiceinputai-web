@@ -49,11 +49,12 @@
     </div>
   </div>
   <script>
+    const LIFETIME_PRICE = 59000; // <--- SỬA GIÁ TRỰC TIẾP TẠI ĐÂY
     let currentOrderId = new URLSearchParams(window.location.search).get("orderId") || "";
     async function initOrder() {
       if (!currentOrderId) {
         try {
-          const res = await fetch("/api/create-payment", { method: "POST" });
+          const res = await fetch("/api/create-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ amount: LIFETIME_PRICE }) });
           const data = await res.json();
           if (data.orderId) {
             currentOrderId = data.orderId;
@@ -99,3 +100,4 @@
   </script>
 </body>
 </html>
+

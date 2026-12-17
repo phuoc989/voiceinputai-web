@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     }
 
     const orderCode = Number(String(Date.now()).slice(-9));
-    const amount = Number(process.env.MIN_PRICE_VND || 59000);
+    const amount = Number(req.body?.amount || 59000);
     const description = `VIAI${String(orderCode).slice(-6)}`;
     const domain = `https://${req.headers.host}`;
     const returnUrl = `${domain}/?orderId=${description}`;
@@ -56,3 +56,4 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Failed to create payOS payment' });
   }
 }
+
