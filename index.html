@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceInputAI — Kích hoạt Bản quyền Trọn đời</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; max-width: 480px; width: 100%; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 24px; color: #38bdf8; }
+    .sub { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+    .features { text-align: left; background: #0f172a; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; font-size: 14px; line-height: 1.7; color: #e2e8f0; }
+    .qr-box { background: #fff; padding: 14px; border-radius: 12px; display: inline-block; margin-bottom: 14px; min-width: 258px; min-height: 258px; }
+    .qr-box img { width: 230px; height: 230px; display: block; }
+    .info { font-size: 14px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.6; }
+    .code-tag { background: #334155; color: #fbbf24; padding: 3px 8px; border-radius: 6px; font-weight: bold; letter-spacing: 1px; }
+    .status { font-size: 14px; color: #fbbf24; font-weight: 600; margin-top: 8px; }
+    .result-box { display: none; background: #064e3b; border: 1px solid #10b981; border-radius: 12px; padding: 18px; margin-top: 16px; }
+    .key-display { font-size: 22px; font-weight: bold; letter-spacing: 2px; color: #6ee7b7; margin: 10px 0; user-select: all; }
+    button, .btn-link { background: #f59e0b; color: #0f172a; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
+    button:hover, .btn-link:hover { background: #fbbf24; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>VoiceInputAI</h1>
+    <div class="sub">Chuyển giọng nói & âm thanh máy thành văn bản ngoại tuyến</div>
+    <div class="features">
+      • Mở khóa vĩnh viễn trọn đời (tối đa 2 máy tính)<br/>
+      • Nhận diện giọng nói & âm thanh hệ thống không giới hạn<br/>
+      • Cập nhật tính năng & gói ngôn ngữ miễn phí trọn đời
+    </div>
+    <div id="paySection">
+      <div class="qr-box"><img id="qrImg" alt="Đang tạo mã QR payOS..." /></div>
+      <div class="info">
+        Số tiền: <strong id="priceText">59.000₫</strong> • Mã đơn: <span class="code-tag" id="orderCodeText">Đang tạo...</span><br/>
+        <small style="color:#94a3b8;">Hệ thống payOS tự động cấp mã kích hoạt sau 3 giây khi chuyển khoản xong</small>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <a id="checkoutBtn" class="btn-link" target="_blank" style="display:none; background:#38bdf8;">🌐 Mở trang thanh toán payOS</a>
+      </div>
+      <div class="status" id="statusText">⏳ Đang khởi tạo mã QR thanh toán payOS...</div>
+    </div>
+    <div class="result-box" id="resultBox">
+      <div style="color:#a7f3d0; font-weight:600;">✓ Thanh toán thành công! Mã kích hoạt của bạn:</div>
+      <div class="key-display" id="licenseKeyText">VIAI-XXXX-XXXX-XXXX</div>
+      <button onclick="copyKey()">📋 Sao chép mã kích hoạt</button>
+    </div>
+  </div>
+  <script>
+    let currentOrderId = new URLSearchParams(window.location.search).get("orderId") || "";
+    async function initOrder() {
+      if (!currentOrderId) {
+        try {
+          const res = await fetch("/api/create-payment", { method: "POST" });
+          const data = await res.json();
+          if (data.orderId) {
+            currentOrderId = data.orderId;
+            document.getElementById("orderCodeText").textContent = data.orderId;
+            document.getElementById("priceText").textContent = Number(data.amount).toLocaleString("vi-VN") + "₫";
+            const qrApi = "https://" + "https://qrserver.com" + encodeURIComponent(data.qrCode);
+            document.getElementById("qrImg").src = qrApi;
+            const btn = document.getElementById("checkoutBtn");
+            btn.href = data.checkoutUrl;
+            btn.style.display = "inline-block";
+            document.getElementById("statusText").textContent = "⏳ Quét mã QR bằng app ngân hàng để thanh toán...";
+          } else {
+            document.getElementById("statusText").textContent = "⚠ Lỗi tạo mã payOS: " + (data.error || "Kiểm tra biến môi trường");
+          }
+        } catch (e) {
+          document.getElementById("statusText").textContent = "⚠ Không thể kết nối máy chủ thanh toán.";
+        }
+      } else {
+        document.getElementById("orderCodeText").textContent = currentOrderId;
+        document.getElementById("statusText").textContent = "⏳ Đang kiểm tra trạng thái đơn hàng...";
+      }
+      if (currentOrderId) {
+        const timer = setInterval(async () => {
+          try {
+            const res = await fetch(`/api/order-status?orderId=${currentOrderId}`);
+            const data = await res.json();
+            if (data.status === "paid" && data.key) {
+              clearInterval(timer);
+              document.getElementById("paySection").style.display = "none";
+              document.getElementById("resultBox").style.display = "block";
+              document.getElementById("licenseKeyText").textContent = data.key;
+            }
+          } catch (e) {}
+        }, 3000);
+      }
+    }
+    function copyKey() {
+      const k = document.getElementById("licenseKeyText").textContent;
+      navigator.clipboard.writeText(k);
+      alert("Đã sao chép mã: " + k);
+    }
+    initOrder();
+  </script>
+</body>
+</html>
