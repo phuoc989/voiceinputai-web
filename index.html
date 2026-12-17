@@ -109,7 +109,7 @@
         document.getElementById("qrPanel").style.display = "block";
         document.getElementById("orderCodeText").textContent = data.orderId;
         document.getElementById("checkoutLink").href = data.checkoutUrl;
-        const qrHost = ["https://", "https://qrserver.com", "/v1/create-qr-code/?size=230x230&data="].join("");
+        const qrHost = "https://api.qrserver.com/v1/create-qr-code/?size=230x230&data=";
         document.getElementById("qrImg").src = qrHost + encodeURIComponent(data.qrCode);
 
         pollTimer = setInterval(async () => {
