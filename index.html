@@ -13,10 +13,11 @@
     ul.features { text-align: left; margin: 0 0 20px; padding-left: 20px; font-size: 14.5px; line-height: 1.75; color: #334155; }
     ul.features li { margin-bottom: 6px; }
     .new-tag { display: inline-block; background: #fee2e2; color: #dc2626; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; vertical-align: middle; margin-left: 4px; }
-    .price-row { margin-bottom: 16px; display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+    .price-row { margin-bottom: 6px; display: flex; justify-content: center; align-items: baseline; gap: 8px; }
     .old-price { color: #94a3b8; text-decoration: line-through; font-size: 16px; font-weight: 500; }
     .cur-price { color: #16a34a; font-size: 28px; font-weight: 800; }
     .per-txt { color: #64748b; font-size: 14px; font-style: italic; }
+    .promo-note { font-size: 12.5px; color: #dc2626; font-weight: 600; margin-bottom: 16px; }
     .email-input { width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #1e293b; margin-bottom: 12px; outline: none; }
     .email-input:focus { border-color: #2563eb; }
     .btn-buy { width: 100%; background: #1d4ed8; color: #ffffff; border: none; padding: 13px 16px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -47,6 +48,7 @@
       <span class="cur-price" id="displayPrice">109.000đ</span>
       <span class="per-txt">/ Trọn đời</span>
     </div>
+    <div class="promo-note" id="promoNote">🔥 Giá ưu đãi áp dụng đến hết ngày 01/01/2027</div>
 
     <div id="formSection">
       <input type="email" id="userEmail" class="email-input" placeholder="Nhập Email nhận mã dự phòng (Không bắt buộc)" />
@@ -66,29 +68,30 @@
   </div>
 
   <script>
-    // Cấu hình giá & thời hạn kết thúc khuyến mãi (Giờ Việt Nam UTC+7)
     const ORIGINAL_PRICE = 149000;
     const PROMO_PRICE = 109000;
-    const PROMO_END_DATE = new Date("2026-12-31T23:59:59+07:00");
+    const PROMO_END_DATE = new Date("2027-01-01T23:59:59+07:00");
 
     function getActivePrice() {
-      const isPromoActive = new Date() < PROMO_END_DATE;
+      const isPromoActive = new Date() <= PROMO_END_DATE;
       const oldPriceEl = document.getElementById("oldPrice");
       const displayPriceEl = document.getElementById("displayPrice");
+      const promoNoteEl = document.getElementById("promoNote");
 
       if (isPromoActive) {
         oldPriceEl.style.display = "inline";
         oldPriceEl.textContent = ORIGINAL_PRICE.toLocaleString("vi-VN") + "đ";
         displayPriceEl.textContent = PROMO_PRICE.toLocaleString("vi-VN") + "đ";
+        promoNoteEl.style.display = "block";
         return PROMO_PRICE;
       } else {
         oldPriceEl.style.display = "none";
+        promoNoteEl.style.display = "none";
         displayPriceEl.textContent = ORIGINAL_PRICE.toLocaleString("vi-VN") + "đ";
         return ORIGINAL_PRICE;
       }
     }
 
-    // Cập nhật giá ngay khi tải trang và tự kiểm tra mỗi 10 giây
     getActivePrice();
     setInterval(getActivePrice, 10000);
 
