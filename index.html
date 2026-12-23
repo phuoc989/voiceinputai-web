@@ -31,7 +31,7 @@
 </head>
 <body>
   <div class="card">
-    <div class="ver-badge">PHIÊN BẢN CHÍNH THỨC v2.0.2</div>
+    <div class="ver-badge">PHIÊN BẢN CHÍNH THỨC v2.0.3</div>
     <h1>VoiceInputAI</h1>
 
     <ul class="features">
@@ -43,7 +43,7 @@
     </ul>
 
     <div class="price-row">
-      <span class="old-price">149.000đ</span>
+      <span class="old-price" id="oldPrice">149.000đ</span>
       <span class="cur-price" id="displayPrice">109.000đ</span>
       <span class="per-txt">/ Trọn đời</span>
     </div>
@@ -66,10 +66,34 @@
   </div>
 
   <script>
-    const LIFETIME_PRICE = 109000;
-    document.getElementById("displayPrice").textContent = LIFETIME_PRICE.toLocaleString("vi-VN") + "đ";
+    // Cấu hình giá & thời hạn kết thúc khuyến mãi (Giờ Việt Nam UTC+7)
+    const ORIGINAL_PRICE = 149000;
+    const PROMO_PRICE = 109000;
+    const PROMO_END_DATE = new Date("2026-12-31T23:59:59+07:00");
+
+    function getActivePrice() {
+      const isPromoActive = new Date() < PROMO_END_DATE;
+      const oldPriceEl = document.getElementById("oldPrice");
+      const displayPriceEl = document.getElementById("displayPrice");
+
+      if (isPromoActive) {
+        oldPriceEl.style.display = "inline";
+        oldPriceEl.textContent = ORIGINAL_PRICE.toLocaleString("vi-VN") + "đ";
+        displayPriceEl.textContent = PROMO_PRICE.toLocaleString("vi-VN") + "đ";
+        return PROMO_PRICE;
+      } else {
+        oldPriceEl.style.display = "none";
+        displayPriceEl.textContent = ORIGINAL_PRICE.toLocaleString("vi-VN") + "đ";
+        return ORIGINAL_PRICE;
+      }
+    }
+
+    // Cập nhật giá ngay khi tải trang và tự kiểm tra mỗi 10 giây
+    getActivePrice();
+    setInterval(getActivePrice, 10000);
 
     async function startPayment() {
+      const currentPrice = getActivePrice();
       const btn = document.getElementById("btnBuy");
       btn.disabled = true;
       btn.textContent = "⏳ Đang chuyển sang cổng thanh toán payOS...";
@@ -77,7 +101,10 @@
         const res = await fetch("/api/create-payment", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount: LIFETIME_PRICE })
+          body: JSON.stringify({
+            amount: currentPrice,
+            email: document.getElementById("userEmail").value.trim()
+          })
         });
         const data = await res.json();
         if (data.checkoutUrl) {
